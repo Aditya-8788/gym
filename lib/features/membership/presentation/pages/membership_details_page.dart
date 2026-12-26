@@ -1,17 +1,12 @@
-
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:gym/features/payment/data/services/rezorpay_service.dart';
+
+import 'package:gym/core/theme/app_colors.dart';
+import 'package:gym/core/widgets/fade_slide_animation.dart';
+import 'package:gym/features/payment/presentation/pages/payment_summary_page.dart';
 
 import '../../domain/entities/membership_plan.dart';
 
-//import '../../../payment/data/services/razorpay_service.dart';
-import '../../../payment/presentation/bloc/payment_bloc.dart';
-import '../../../payment/presentation/bloc/payment_event.dart';
-
-
-class MembershipDetailsPage extends StatefulWidget {
-
+class MembershipDetailsPage extends StatelessWidget {
   final MembershipPlan plan;
 
   const MembershipDetailsPage({
@@ -19,289 +14,146 @@ class MembershipDetailsPage extends StatefulWidget {
     required this.plan,
   });
 
-
-  @override
-  State<MembershipDetailsPage> createState() =>
-      _MembershipDetailsPageState();
-}
-
-
-
-class _MembershipDetailsPageState 
-    extends State<MembershipDetailsPage> {
-
-
-  final RazorpayService razorpayService =
-      RazorpayService();
-
-
-
-  @override
-  void initState() {
-    super.initState();
-
-
-    razorpayService.initialize(
-
-      onSuccess: (response) {
-
-        context.read<PaymentBloc>().add(
-          PaymentSucceeded(
-            paymentId: response.paymentId!,
-            userId: "CURRENT_USER_ID",
-            planId: widget.plan.id,
-            planName: widget.plan.name,
-            amount: widget.plan.price,
-          ),
-        );
-
-      },
-
-
-      onFailure: (response) {
-
-        context.read<PaymentBloc>().add(
-          PaymentFailed(
-            response.message ??
-            "Payment Failed",
-          ),
-        );
-
-      },
-
-
-      onExternalWallet: (response) {
-
-        debugPrint(
-          "Wallet: ${response.walletName}",
-        );
-
-      },
-
-    );
-  }
-
-
-
-  void startPayment(){
-
-    razorpayService.openCheckout(
-
-      key: "rzp_test_YOUR_KEY",
-
-      amount: widget.plan.price * 100,
-
-      name: "Aditya Fitness",
-
-      description:
-          "${widget.plan.name} Membership",
-
-      email: "user@gmail.com",
-
-      contact: "9999999999",
-
-    );
-
-  }
-
-
-
   @override
   Widget build(BuildContext context) {
-
     return Scaffold(
-
-      appBar: AppBar(
-        title: Text(widget.plan.name),
-      ),
-
-
-      body: SingleChildScrollView(
-
-        padding: const EdgeInsets.all(20),
-
-        child: Column(
-
-          crossAxisAlignment:
-              CrossAxisAlignment.start,
-
-
-          children: [
-
-
-            Text(
-              widget.plan.name,
-
-              style: const TextStyle(
-                fontSize: 30,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-
-
-
-            const SizedBox(height: 10),
-
-
-
-            Text(
-
-              "₹${widget.plan.price}",
-
-              style: const TextStyle(
-                fontSize: 34,
-                color: Colors.deepOrange,
-                fontWeight: FontWeight.bold,
-              ),
-
-            ),
-
-
-
-            const SizedBox(height: 8),
-
-
-
-            Text(
-              "${widget.plan.duration} Days",
-
-              style: const TextStyle(
-                fontSize: 18,
-              ),
-
-            ),
-
-
-
-            const SizedBox(height: 25),
-
-
-
-            const Text(
-
-              "Description",
-
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-              ),
-
-            ),
-
-
-
-            const SizedBox(height: 8),
-
-
-
-            Text(
-              widget.plan.description,
-            ),
-
-
-
-            const SizedBox(height: 30),
-
-
-
-            const Text(
-
-              "Features",
-
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-              ),
-
-            ),
-
-
-
-            const SizedBox(height: 15),
-
-
-
-            ...widget.plan.features.map(
-
-              (feature) => Padding(
-
-                padding:
-                    const EdgeInsets.only(bottom: 12),
-
-
-                child: Row(
-
-                  children: [
-
-                    const Icon(
-                      Icons.check_circle,
-                      color: Colors.green,
-                    ),
-
-
-                    const SizedBox(width: 10),
-
-
-                    Expanded(
-                      child: Text(feature),
-                    ),
-
-                  ],
-
+      appBar: AppBar(title: Text(plan.name)),
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+          child: SizedBox(
+            height: 55,
+            child: ElevatedButton.icon(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => PaymentSummaryPage(plan: plan),
+                  ),
+                );
+              },
+              icon: const Icon(Icons.lock_outline),
+              label: Text(
+                "Continue to Payment · ₹${plan.price}",
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
                 ),
-
               ),
-
             ),
-
-
-
-            const SizedBox(height: 40),
-
-
-
-            SizedBox(
-
-              width: double.infinity,
-
-              height: 55,
-
-
-              child: ElevatedButton(
-
-                onPressed: () {
-                  debugPrint("Selected Plan: ${widget.plan.name}");
-                  debugPrint("Amount: ${widget.plan.price}");
-                },
-
-
-                child: const Text(
-                  "Continue to Payment",
-                ),
-
-              ),
-
-            ),
-
-          ],
-
+          ),
         ),
-
       ),
-
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            FadeSlideAnimation(
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(22),
+                decoration: BoxDecoration(
+                  gradient: AppColors.primaryGradient,
+                  borderRadius: BorderRadius.circular(24),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Hero(
+                      tag: 'plan-${plan.id}',
+                      child: Material(
+                        color: Colors.transparent,
+                        child: Text(
+                          plan.name,
+                          style: const TextStyle(
+                            fontSize: 30,
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    TweenAnimationBuilder<double>(
+                      tween: Tween(begin: 0, end: plan.price.toDouble()),
+                      duration: const Duration(milliseconds: 900),
+                      curve: Curves.easeOutCubic,
+                      builder: (context, v, _) => Text(
+                        "₹${v.round()}",
+                        style: const TextStyle(
+                          fontSize: 36,
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.schedule,
+                          color: Colors.white70,
+                          size: 18,
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          "${plan.duration} days access",
+                          style: const TextStyle(
+                            color: Colors.white70,
+                            fontSize: 16,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 25),
+            if (plan.description.isNotEmpty) ...[
+              const Text(
+                "Description",
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 8),
+              FadeSlideAnimation(
+                delay: 100,
+                child: Text(
+                  plan.description,
+                  style: const TextStyle(height: 1.5),
+                ),
+              ),
+              const SizedBox(height: 30),
+            ],
+            const Text(
+              "Features",
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 15),
+            ...plan.features.asMap().entries.map(
+                  (e) => FadeSlideAnimation(
+                    delay: 150 + e.key * 80,
+                    child: Container(
+                      margin: const EdgeInsets.only(bottom: 10),
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.check_circle, color: Colors.green),
+                          const SizedBox(width: 10),
+                          Expanded(child: Text(e.value)),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+          ],
+        ),
+      ),
     );
-
   }
-
-
-
-  @override
-  void dispose() {
-
-    razorpayService.dispose();
-
-    super.dispose();
-
-  }
-
 }

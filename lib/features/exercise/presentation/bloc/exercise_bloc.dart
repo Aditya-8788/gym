@@ -1,4 +1,4 @@
-import 'package:bloc/bloc.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gym/features/exercise/data/datasources/exercise_remote_datasource.dart';
 
 import 'exercise_event.dart';
@@ -26,7 +26,11 @@ class ExerciseBloc extends Bloc<ExerciseEvent, ExerciseState> {
 
       emit(ExerciseLoaded(exercises));
     } catch (e) {
-      emit(ExerciseError(e.toString()));
+      emit(
+        const ExerciseError(
+          'Could not load exercises. Check your internet connection.',
+        ),
+      );
     }
   }
 }

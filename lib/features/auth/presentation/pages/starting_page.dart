@@ -17,7 +17,10 @@ class StartingPage extends StatelessWidget {
             children: [
               const Spacer(),
               FadeSlideAnimation(
-                child: Container(
+                child: _FloatingLogo(
+                  child: Hero(
+                    tag: 'app-logo',
+                    child: Container(
                   height: 130.h,
                   width: 130.w,
                   decoration: BoxDecoration(
@@ -27,7 +30,7 @@ class StartingPage extends StatelessWidget {
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.orange.withOpacity(0.4),
+                        color: Colors.orange.withValues(alpha: 0.4),
                         blurRadius: 25,
                         offset: const Offset(0, 10),
                       ),
@@ -37,6 +40,8 @@ class StartingPage extends StatelessWidget {
                     Icons.fitness_center,
                     color: Colors.white,
                     size: 65.sp,
+                  ),
+                ),
                   ),
                 ),
               ),
@@ -65,9 +70,23 @@ class StartingPage extends StatelessWidget {
                   ),
                 ),
               ),
-              const Spacer(),
+              SizedBox(height: 28.h),
               FadeSlideAnimation(
                 delay: 300,
+                child: Wrap(
+                  spacing: 10.w,
+                  runSpacing: 10.h,
+                  alignment: WrapAlignment.center,
+                  children: const [
+                    _FeatureChip(icon: Icons.menu_book, label: "800+ exercises"),
+                    _FeatureChip(icon: Icons.show_chart, label: "Progress charts"),
+                    _FeatureChip(icon: Icons.monitor_weight, label: "BMI tracker"),
+                  ],
+                ),
+              ),
+              const Spacer(),
+              FadeSlideAnimation(
+                delay: 400,
                 child: SizedBox(
                   height: 58.h,
                   width: double.infinity,
@@ -101,6 +120,72 @@ class StartingPage extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Gently bobs its child up and down forever.
+class _FloatingLogo extends StatefulWidget {
+  const _FloatingLogo({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_FloatingLogo> createState() => _FloatingLogoState();
+}
+
+class _FloatingLogoState extends State<_FloatingLogo>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: 2),
+  )..repeat(reverse: true);
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _c,
+      builder: (context, child) => Transform.translate(
+        offset: Offset(0, -10 * Curves.easeInOut.transform(_c.value)),
+        child: child,
+      ),
+      child: widget.child,
+    );
+  }
+}
+
+class _FeatureChip extends StatelessWidget {
+  const _FeatureChip({required this.icon, required this.label});
+
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20.r),
+        border: Border.all(color: Colors.orange.shade100),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 16.sp, color: Colors.deepOrange),
+          SizedBox(width: 6.w),
+          Text(
+            label,
+            style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.w600),
+          ),
+        ],
       ),
     );
   }

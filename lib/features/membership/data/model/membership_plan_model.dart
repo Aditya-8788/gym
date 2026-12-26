@@ -17,8 +17,8 @@ class MembershipPlanModel extends MembershipPlan {
     return MembershipPlanModel(
       id: documentId,
       name: map['name'] ?? '',
-      price: map['price'] ?? 0,
-      duration: map['duration'] ?? 0,
+      price: (map['price'] as num?)?.toInt() ?? 0,
+      duration: (map['duration'] as num?)?.toInt() ?? 0,
       description: map['description'] ?? '',
       features: List<String>.from(map['features'] ?? []),
     );

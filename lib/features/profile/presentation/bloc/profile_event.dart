@@ -19,3 +19,8 @@ class SaveProfileRequested extends ProfileEvent {
   @override
   List<Object?> get props => [weight, height];
 }
+
+/// Loads the last saved weight/height/BMI for the signed in user.
+class LoadProfileRequested extends ProfileEvent {
+  const LoadProfileRequested();
+}

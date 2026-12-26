@@ -8,22 +8,15 @@ import 'payment_state.dart';
 class PaymentBloc extends Bloc<PaymentEvent, PaymentState> {
   final SavePayment savePayment;
 
-
   PaymentBloc({
     required this.savePayment,
   }) : super(PaymentInitial()) {
-
-
-    on<PaymentSucceeded>(
-      _onPaymentSuccess,
-    );
-
-    on<PaymentFailed>(
-      _onFailed,
-    ); 
+    // Each event type must be registered exactly once - registering twice
+    // throws a StateError at startup.
     on<PaymentStarted>(_onStarted);
     on<PaymentSucceeded>(_onPaymentSuccess);
     on<PaymentFailed>(_onFailed);
+    on<PaymentReset>((_, emit) => emit(PaymentInitial()));
   }
 
   void _onStarted(
@@ -34,15 +27,12 @@ class PaymentBloc extends Bloc<PaymentEvent, PaymentState> {
   }
 
   Future<void> _onPaymentSuccess(
-  PaymentSucceeded event,
-  Emitter<PaymentState> emit,
+    PaymentSucceeded event,
+    Emitter<PaymentState> emit,
   ) async {
-
     emit(PaymentLoading());
 
-
     try {
-
       final payment = Payment(
         id: "",
         userId: event.userId,
@@ -54,26 +44,18 @@ class PaymentBloc extends Bloc<PaymentEvent, PaymentState> {
         createdAt: DateTime.now(),
       );
 
-
       await savePayment(
         payment: payment,
-        duration: 90,
+        duration: event.durationDays,
       );
 
-
-      emit(
-        PaymentSuccess(),
-      );
-
-
-    } catch(e){
-
+      emit(PaymentSuccess(paymentId: event.paymentId));
+    } catch (e) {
       emit(
         PaymentFailure(
-          e.toString(),
+          "Payment received but saving it failed: $e",
         ),
       );
-
     }
   }
 

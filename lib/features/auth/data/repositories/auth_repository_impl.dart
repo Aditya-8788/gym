@@ -9,14 +9,20 @@ class AuthRepositoryImpl implements AuthRepository {
   AuthRepositoryImpl(this.remoteDataSource);
 
   @override
+  AppUser? get currentUser {
+    final user = remoteDataSource.currentUser;
+    if (user == null) return null;
+    return AppUserModel.fromFirebaseUser(user);
+  }
+
   @override
-AppUser? get currentUser {
-  final user = remoteDataSource.currentUser;
+  Stream<AppUser?> get authStateChanges => remoteDataSource
+      .authStateChanges()
+      .map((user) => user == null ? null : AppUserModel.fromFirebaseUser(user));
 
-  if (user == null) return null;
-
-  return AppUserModel.fromFirebaseUser(user);
-}
+  @override
+  Future<void> sendPasswordReset(String email) =>
+      remoteDataSource.sendPasswordReset(email);
 
   @override
   Future<AppUser> login(String email, String password) async {

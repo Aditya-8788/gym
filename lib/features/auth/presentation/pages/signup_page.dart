@@ -8,6 +8,7 @@ import 'package:gym/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:gym/features/auth/presentation/bloc/auth_event.dart';
 import 'package:gym/features/auth/presentation/bloc/auth_state.dart';
 import 'package:gym/features/auth/presentation/pages/login_page.dart';
+import 'package:gym/features/exercise/presentation/pages/first_page.dart';
 
 class SignupPage extends StatefulWidget {
   const SignupPage({super.key});
@@ -30,6 +31,21 @@ class _SignupPageState extends State<SignupPage> {
       );
       return;
     }
+    if (!isValidEmail(emailController.text.trim())) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Please enter a valid email address")),
+      );
+      return;
+    }
+    if (passwordController.text.trim().length < 6) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Password must be at least 6 characters"),
+        ),
+      );
+      return;
+    }
+    FocusScope.of(context).unfocus();
 
     context.read<AuthBloc>().add(
           AuthSignupRequested(
@@ -52,10 +68,13 @@ class _SignupPageState extends State<SignupPage> {
   Widget build(BuildContext context) {
     return BlocListener<AuthBloc, AuthState>(
       listener: (context, state) {
+        if (ModalRoute.of(context)?.isCurrent != true) return;
         if (state is AuthAuthenticated) {
-          Navigator.pushReplacement(
+          // Account created and signed in - go straight to the app.
+          Navigator.pushAndRemoveUntil(
             context,
-            MaterialPageRoute(builder: (_) => const Loginpage()),
+            MaterialPageRoute(builder: (_) => const FirstPage()),
+            (_) => false,
           );
         } else if (state is AuthError) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -71,7 +90,7 @@ class _SignupPageState extends State<SignupPage> {
               child: FadeSlideAnimation(
                 child: Card(
                   elevation: 10,
-                  shadowColor: Colors.orange.withOpacity(0.3),
+                  shadowColor: Colors.orange.withValues(alpha: 0.3),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(28.r),
                   ),
@@ -84,7 +103,7 @@ class _SignupPageState extends State<SignupPage> {
                           height: 85.h,
                           width: 85.w,
                           decoration: BoxDecoration(
-                            color: Colors.orange.withOpacity(0.15),
+                            color: Colors.orange.withValues(alpha: 0.15),
                             shape: BoxShape.circle,
                           ),
                           child: Icon(

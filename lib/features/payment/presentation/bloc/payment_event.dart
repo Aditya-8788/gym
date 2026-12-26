@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-class PaymentEvent extends Equatable {
+abstract class PaymentEvent extends Equatable {
   const PaymentEvent();
 
   @override
@@ -15,6 +15,7 @@ class PaymentSucceeded extends PaymentEvent {
   final String planId;
   final String planName;
   final int amount;
+  final int durationDays;
 
   const PaymentSucceeded({
     required this.paymentId,
@@ -22,6 +23,7 @@ class PaymentSucceeded extends PaymentEvent {
     required this.planId,
     required this.planName,
     required this.amount,
+    required this.durationDays,
   });
 
   @override
@@ -31,6 +33,7 @@ class PaymentSucceeded extends PaymentEvent {
         planId,
         planName,
         amount,
+        durationDays,
       ];
 }
 
@@ -42,3 +45,5 @@ class PaymentFailed extends PaymentEvent {
   @override
   List<Object?> get props => [message];
 }
+
+class PaymentReset extends PaymentEvent {}

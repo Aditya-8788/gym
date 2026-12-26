@@ -1,19 +1,56 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:gym/main.dart';
+import 'package:gym/core/widgets/charts/animated_bar_chart.dart';
+import 'package:gym/core/widgets/charts/animated_line_chart.dart';
+import 'package:gym/core/widgets/charts/donut_chart.dart';
+
+// The full app needs Firebase, so these tests cover the custom chart
+// widgets, which are pure Flutter.
+Widget _wrap(Widget child) => MaterialApp(
+      home: Scaffold(body: SizedBox(width: 360, child: child)),
+    );
 
 void main() {
-  testWidgets('App loads the starting page', (WidgetTester tester) async {
-    await tester.pumpWidget(const MyApp());
+  testWidgets('bar chart renders and reacts to taps', (tester) async {
+    await tester.pumpWidget(
+      _wrap(
+        const AnimatedBarChart(
+          values: [1, 3, 0, 2, 5, 4, 2],
+          labels: ['M', 'T', 'W', 'T', 'F', 'S', 'S'],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(AnimatedBarChart));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
 
-    expect(find.text('Welcome to My App'), findsOneWidget);
-    expect(find.text('Get Started'), findsOneWidget);
+  testWidgets('line chart shows an empty message with no data',
+      (tester) async {
+    await tester.pumpWidget(
+      _wrap(const AnimatedLineChart(values: [], labels: [])),
+    );
+    expect(find.text('No data yet'), findsOneWidget);
+  });
+
+  testWidgets('donut chart lets you select a segment from the legend',
+      (tester) async {
+    await tester.pumpWidget(
+      _wrap(
+        const DonutChart(
+          segments: [
+            DonutSegment(label: 'Chest', value: 3, color: Colors.orange),
+            DonutSegment(label: 'Back', value: 1, color: Colors.blue),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('4'), findsOneWidget);
+    await tester.tap(find.textContaining('Chest ·'));
+    await tester.pumpAndSettle();
+    expect(find.text('75%'), findsOneWidget);
   });
 }

@@ -11,7 +11,14 @@ class PaymentInitial extends PaymentState {}
 
 class PaymentLoading extends PaymentState {}
 
-class PaymentSuccess extends PaymentState {}
+class PaymentSuccess extends PaymentState {
+  final String paymentId;
+
+  const PaymentSuccess({required this.paymentId});
+
+  @override
+  List<Object?> get props => [paymentId];
+}
 
 class PaymentFailure extends PaymentState {
   final String message;

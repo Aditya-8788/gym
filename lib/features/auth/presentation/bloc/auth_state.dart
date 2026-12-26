@@ -18,10 +18,19 @@ class AuthAuthenticated extends AuthState {
   const AuthAuthenticated(this.user);
 
   @override
-  List<Object?> get props => [user];
+  List<Object?> get props => [user.uid];
 }
 
 class AuthUnauthenticated extends AuthState {}
+
+class AuthPasswordResetSent extends AuthState {
+  final String email;
+
+  const AuthPasswordResetSent(this.email);
+
+  @override
+  List<Object?> get props => [email];
+}
 
 class AuthError extends AuthState {
   final String message;

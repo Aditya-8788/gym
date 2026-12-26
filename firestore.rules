@@ -1,0 +1,38 @@
+rules_version = '2';
+
+// Suggested Firestore security rules for this app.
+// Paste into Firebase console -> Firestore Database -> Rules (or deploy
+// with `firebase deploy --only firestore:rules` after adding
+// "firestore": {"rules": "firestore.rules"} to firebase.json).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Profile, weekly goal, workout logs and BMI history - owner only.
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+
+      match /{subcollection}/{docId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+    }
+
+    // Plans are public to signed-in users, edited from the console only.
+    match /membership_plans/{planId} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+
+    // A user's active membership.
+    match /memberships/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Payment receipts: users can create and read their own.
+    match /payments/{paymentId} {
+      allow create: if request.auth != null
+                    && request.resource.data.userId == request.auth.uid;
+      allow read: if request.auth != null
+                  && resource.data.userId == request.auth.uid;
+    }
+  }
+}

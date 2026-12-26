@@ -33,7 +33,15 @@ class PaymentRemoteDataSourceImpl
         .collection('memberships')
         .doc(payment.userId);
 
-    final startDate = DateTime.now();
+    // Renewing before expiry extends the current membership instead of
+    // throwing away the remaining days.
+    final existing = await membershipRef.get();
+    final now = DateTime.now();
+    final currentExpiry = existing.data()?['expiryDate'];
+    final startDate =
+        currentExpiry is Timestamp && currentExpiry.toDate().isAfter(now)
+            ? currentExpiry.toDate()
+            : now;
 
     final expiryDate =
         startDate.add(Duration(days: duration));
@@ -45,7 +53,8 @@ class PaymentRemoteDataSourceImpl
         "planName": payment.planName,
         "amount": payment.amount,
         "status": "Active",
-        "startDate": Timestamp.fromDate(startDate),
+        "paymentId": payment.paymentId,
+        "startDate": Timestamp.fromDate(now),
         "expiryDate": Timestamp.fromDate(expiryDate),
       },
     );

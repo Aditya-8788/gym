@@ -21,4 +21,8 @@ class ProfileRepositoryImpl implements ProfileRepository {
 
     await remoteDataSource.saveUserProfile(model);
   }
+
+  @override
+  Future<UserProfile?> getUserProfile(String uid) =>
+      remoteDataSource.getUserProfile(uid);
 }

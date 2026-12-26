@@ -10,6 +10,9 @@ import 'package:gym/features/auth/presentation/bloc/auth_state.dart';
 import 'package:gym/features/auth/presentation/pages/signup_page.dart';
 import 'package:gym/features/exercise/presentation/pages/first_page.dart';
 
+bool isValidEmail(String email) =>
+    RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email);
+
 class Loginpage extends StatefulWidget {
   const Loginpage({super.key});
 
@@ -22,9 +25,17 @@ class _LoginpageState extends State<Loginpage> {
   final passwordController = TextEditingController();
 
   void login() {
-    if (emailController.text.isEmpty || passwordController.text.isEmpty) {
+    FocusScope.of(context).unfocus();
+    final email = emailController.text.trim();
+    if (email.isEmpty || passwordController.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text("Please enter email and password")),
+      );
+      return;
+    }
+    if (!isValidEmail(email)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Please enter a valid email address")),
       );
       return;
     }
@@ -35,6 +46,50 @@ class _LoginpageState extends State<Loginpage> {
             passwordController.text.trim(),
           ),
         );
+  }
+
+  Future<void> forgotPassword() async {
+    final controller = TextEditingController(text: emailController.text.trim());
+    final email = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+        title: const Text("Reset password"),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text("We'll email you a link to reset your password."),
+            const SizedBox(height: 16),
+            AppTextField(
+              controller: controller,
+              label: "Email",
+              icon: Icons.email,
+              keyboardType: TextInputType.emailAddress,
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text("Cancel"),
+          ),
+          ElevatedButton(
+            onPressed: () =>
+                Navigator.pop(dialogContext, controller.text.trim()),
+            child: const Text("Send link"),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (!mounted || email == null) return;
+    if (!isValidEmail(email)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Please enter a valid email address")),
+      );
+      return;
+    }
+    context.read<AuthBloc>().add(AuthPasswordResetRequested(email));
   }
 
   @override
@@ -48,10 +103,18 @@ class _LoginpageState extends State<Loginpage> {
   Widget build(BuildContext context) {
     return BlocListener<AuthBloc, AuthState>(
       listener: (context, state) {
+        // Only the visible auth page reacts, so Login + Signup on the stack
+        // don't both navigate.
+        if (ModalRoute.of(context)?.isCurrent != true) return;
         if (state is AuthAuthenticated) {
-          Navigator.pushReplacement(
+          Navigator.pushAndRemoveUntil(
             context,
             MaterialPageRoute(builder: (_) => const FirstPage()),
+            (_) => false,
+          );
+        } else if (state is AuthPasswordResetSent) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text("Reset link sent to ${state.email}")),
           );
         } else if (state is AuthError) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -67,7 +130,7 @@ class _LoginpageState extends State<Loginpage> {
               child: FadeSlideAnimation(
                 child: Card(
                   elevation: 10,
-                  shadowColor: Colors.orange.withOpacity(0.3),
+                  shadowColor: Colors.orange.withValues(alpha: 0.3),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(28.r),
                   ),
@@ -76,11 +139,13 @@ class _LoginpageState extends State<Loginpage> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Container(
+                        Hero(
+                          tag: 'app-logo',
+                          child: Container(
                           height: 85.h,
                           width: 85.w,
                           decoration: BoxDecoration(
-                            color: Colors.orange.withOpacity(0.15),
+                            color: Colors.orange.withValues(alpha: 0.15),
                             shape: BoxShape.circle,
                           ),
                           child: Icon(
@@ -88,6 +153,7 @@ class _LoginpageState extends State<Loginpage> {
                             size: 42.sp,
                             color: Colors.deepOrange,
                           ),
+                        ),
                         ),
                         SizedBox(height: 20.h),
                         Text(
@@ -113,6 +179,7 @@ class _LoginpageState extends State<Loginpage> {
                           label: "Email",
                           icon: Icons.email,
                           keyboardType: TextInputType.emailAddress,
+                          textInputAction: TextInputAction.next,
                         ),
                         SizedBox(height: 18.h),
                         AppTextField(
@@ -120,8 +187,24 @@ class _LoginpageState extends State<Loginpage> {
                           label: "Password",
                           icon: Icons.lock,
                           obscureText: true,
+                          textInputAction: TextInputAction.done,
+                          onSubmitted: (_) => login(),
                         ),
-                        SizedBox(height: 24.h),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: TextButton(
+                            onPressed: forgotPassword,
+                            child: Text(
+                              "Forgot password?",
+                              style: TextStyle(
+                                color: Colors.deepOrange,
+                                fontSize: 13.sp,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ),
+                        SizedBox(height: 8.h),
                         BlocBuilder<AuthBloc, AuthState>(
                           builder: (context, state) {
                             return SizedBox(
